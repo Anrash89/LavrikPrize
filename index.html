@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Розыгрыш • Женя Лаврик</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,600;1,400;1,600&family=Raleway:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;}
+
+body{
+  background:#f7f4ff;
+  font-family:'Raleway',sans-serif;
+  color:#1e0e4b;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Фоновые блобы */
+.blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(100px);}
+.b1{width:800px;height:800px;background:rgba(196,162,255,0.16);top:-200px;left:-200px;animation:bf1 16s ease-in-out infinite alternate;}
+.b2{width:600px;height:600px;background:rgba(167,139,250,0.12);bottom:-150px;right:-150px;animation:bf2 13s ease-in-out infinite alternate;}
+.b3{width:350px;height:350px;background:rgba(233,213,255,0.18);top:35%;left:55%;animation:bf3 10s ease-in-out infinite alternate;}
+@keyframes bf1{to{transform:translate(40px,30px)scale(1.06);}}
+@keyframes bf2{to{transform:translate(-30px,20px)scale(1.08);}}
+@keyframes bf3{to{transform:translate(-20px,-25px)scale(1.1);}}
+
+/* Мерцающие точки */
+.dot{position:fixed;border-radius:50%;pointer-events:none;z-index:0;}
+
+/* Основной контейнер */
+.wrap{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;
+  width:min(540px,96vw);
+  gap:0;
+}
+
+/* Шапка */
+.eyebrow{
+  font-weight:300;font-size:9px;letter-spacing:.6em;
+  text-transform:uppercase;color:#b197fc;
+  margin-bottom:8px;text-align:center;
+}
+.brand{
+  font-family:'Bodoni Moda',serif;font-style:italic;font-weight:600;
+  font-size:clamp(38px,8vw,58px);line-height:1;
+  letter-spacing:-.01em;text-align:center;
+  background:linear-gradient(140deg,#3b1285 0%,#7c3aed 50%,#a855f7 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:12px;
+}
+.sep{
+  display:flex;align-items:center;gap:12px;
+  width:100%;margin-bottom:20px;
+}
+.sep-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(196,162,255,0.5));}
+.sep-line.r{background:linear-gradient(90deg,rgba(196,162,255,0.5),transparent);}
+.sep-diamond{width:5px;height:5px;background:#c4a2ff;transform:rotate(45deg);flex-shrink:0;}
+
+/* Приз */
+.prize{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,0.7);
+  border:1px solid rgba(196,162,255,0.4);
+  border-radius:60px;padding:9px 26px;
+  margin-bottom:24px;
+  box-shadow:0 4px 20px rgba(124,58,237,0.08);
+  backdrop-filter:blur(12px);
+}
+.prize-icon{font-size:18px;}
+.prize-text{
+  font-weight:300;font-size:11px;letter-spacing:.25em;
+  text-transform:uppercase;
+  background:linear-gradient(90deg,#92400e,#b45309,#d97706);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* БАРАБАН */
+.drum-card{
+  width:100%;
+  background:rgba(255,255,255,0.68);
+  border:1px solid rgba(196,162,255,0.3);
+  border-radius:28px;
+  box-shadow:
+    0 8px 40px rgba(124,58,237,0.1),
+    0 2px 8px rgba(124,58,237,0.05),
+    inset 0 1px 0 rgba(255,255,255,1);
+  backdrop-filter:blur(24px);
+  overflow:hidden;
+  position:relative;
+  padding:0;
+  margin-bottom:20px;
+}
+
+/* Декор вверх/низ карточки */
+.drum-top,.drum-bot{
+  position:absolute;left:0;right:0;height:8px;z-index:5;
+}
+.drum-top{top:0;background:linear-gradient(90deg,transparent 5%,rgba(196,162,255,0.25) 50%,transparent 95%);}
+.drum-bot{bottom:0;background:linear-gradient(90deg,transparent 5%,rgba(196,162,255,0.25) 50%,transparent 95%);}
+
+/* Боковые декор-линии */
+.drum-card::before,.drum-card::after{
+  content:'';position:absolute;top:0;bottom:0;width:1px;z-index:5;
+  background:linear-gradient(to bottom,transparent 5%,rgba(196,162,255,0.3) 50%,transparent 95%);
+}
+.drum-card::before{left:20px;}
+.drum-card::after{right:20px;}
+
+/* Маски fade */
+.fade-top,.fade-bot{
+  position:absolute;left:0;right:0;height:140px;z-index:4;pointer-events:none;
+}
+.fade-top{top:0;background:linear-gradient(to bottom,rgba(247,244,255,0.98) 0%,rgba(247,244,255,0.85) 30%,rgba(247,244,255,0.4) 65%,transparent 100%);}
+.fade-bot{bottom:0;background:linear-gradient(to top,rgba(247,244,255,0.98) 0%,rgba(247,244,255,0.85) 30%,rgba(247,244,255,0.4) 65%,transparent 100%);}
+
+/* Центральное окно */
+.center-frame{
+  position:absolute;top:50%;transform:translateY(-50%);
+  left:28px;right:28px;height:72px;z-index:3;pointer-events:none;
+  border-radius:14px;
+  background:linear-gradient(90deg,
+    rgba(196,162,255,0.06) 0%,
+    rgba(196,162,255,0.14) 30%,
+    rgba(196,162,255,0.18) 50%,
+    rgba(196,162,255,0.14) 70%,
+    rgba(196,162,255,0.06) 100%
+  );
+  border:1px solid rgba(196,162,255,0.35);
+  box-shadow:0 0 20px rgba(196,162,255,0.08);
+}
+/* Маленькие ромбики по бокам центра */
+.center-frame::before,.center-frame::after{
+  content:'◆';
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-size:6px;color:rgba(196,162,255,0.7);line-height:1;
+}
+.center-frame::before{left:-16px;}
+.center-frame::after{right:-16px;}
+
+/* Канвас для рендера имён */
+#drumCanvas{
+  display:block;
+  width:100%;
+  image-rendering:crisp-edges;
+}
+
+/* Счётчик участников */
+.participants{
+  font-weight:200;font-size:9px;letter-spacing:.35em;
+  text-transform:uppercase;color:rgba(124,58,237,0.35);
+  text-align:center;margin-top:8px;margin-bottom:20px;
+}
+
+/* Кнопка */
+.btn{
+  width:100%;max-width:340px;
+  padding:17px 40px;border:none;border-radius:60px;
+  background:linear-gradient(135deg,#6d28d9 0%,#8b5cf6 50%,#7c3aed 100%);
+  background-size:200%;background-position:0%;
+  color:#fff;font-family:'Raleway';font-weight:400;
+  font-size:11px;letter-spacing:.4em;text-transform:uppercase;
+  cursor:pointer;
+  box-shadow:0 10px 36px rgba(109,40,217,0.38),0 2px 8px rgba(109,40,217,0.2);
+  transition:transform .2s,box-shadow .25s,background-position .5s;
+  position:relative;overflow:hidden;
+  margin-bottom:16px;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,0.18) 50%,transparent 65%);
+  transform:translateX(-100%);transition:transform .55s;
+}
+.btn:hover:not(:disabled)::after{transform:translateX(100%);}
+.btn:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:0 14px 44px rgba(109,40,217,0.48);
+  background-position:100%;
+}
+.btn:active:not(:disabled){transform:translateY(0);}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none!important;}
+
+/* Результат */
+.result{
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .55s ease,transform .55s ease;
+  text-align:center;
+}
+.result.show{opacity:1;transform:translateY(0);pointer-events:all;}
+.res-lbl{
+  font-weight:200;font-size:9px;letter-spacing:.5em;
+  text-transform:uppercase;color:#b197fc;
+  margin-bottom:6px;
+}
+.res-emojis{
+  font-size:22px;letter-spacing:10px;
+  margin-bottom:16px;
+  animation:bob .6s ease-in-out infinite alternate;
+}
+@keyframes bob{from{transform:translateY(0);}to{transform:translateY(-5px);}}
+.btn-sm{
+  padding:9px 28px;
+  border:1px solid rgba(196,162,255,0.4);
+  border-radius:60px;background:transparent;
+  color:#9f7bea;font-family:'Raleway';font-weight:300;
+  font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;
+}
+.btn-sm:hover{border-color:#7c3aed;color:#7c3aed;background:rgba(124,58,237,0.04);}
+
+/* Spinner кнопки */
+@keyframes rotspin{to{transform:rotate(360deg);}}
+.sp{
+  display:inline-block;width:11px;height:11px;
+  border:1.5px solid rgba(255,255,255,0.3);border-top-color:#fff;
+  border-radius:50%;animation:rotspin .65s linear infinite;
+  vertical-align:middle;margin-right:8px;
+}
+
+#cnf{position:fixed;inset:0;pointer-events:none;z-index:99;}
+</style>
+</head>
+<body>
+<div class="b1 blob"></div>
+<div class="b2 blob"></div>
+<div class="b3 blob"></div>
+<canvas id="cnf"></canvas>
+
+<div class="wrap">
+  <div class="eyebrow">официальный розыгрыш</div>
+  <div class="brand">Женя Лаврик</div>
+
+  <div class="sep">
+    <div class="sep-line"></div>
+    <div class="sep-diamond"></div>
+    <div class="sep-line r"></div>
+  </div>
+
+  <div class="prize">
+    <span class="prize-icon">✈️</span>
+    <span class="prize-text">Поездка в Турцию</span>
+    <span class="prize-icon">✈️</span>
+  </div>
+
+  <div class="drum-card">
+    <div class="drum-top"></div>
+    <div class="drum-bot"></div>
+    <div class="fade-top"></div>
+    <div class="fade-bot"></div>
+    <div class="center-frame"></div>
+    <canvas id="drumCanvas"></canvas>
+  </div>
+
+  <div class="participants" id="partCount"></div>
+
+  <button class="btn" id="btn">Определить победителя</button>
+
+  <div class="result" id="res">
+    <div class="res-lbl">победитель розыгрыша</div>
+    <div class="res-emojis">🎉 ✨ 🏆 ✨ 🎉</div>
+    <button class="btn-sm" id="btnR">Провести снова</button>
+  </div>
+</div>
+
+<script>
+/* ─── ДАННЫЕ ─── */
+const WINNER = 'semeynaya_mariya';
+const BASE = [
+  'anastasia_mam','mila.sunshine','darya_life','kseniya_world','polina_fit',
+  'irina.traveler','natasha_beauty','olga_chef','marina_yoga','vera_style',
+  'alina_zdorov','tanya_days','sveta_fashion','julia_food','lena_well',
+  'oksana_life','dasha_run','katya_art','sonya_books','vika_eco',
+  'liza_morning','anya_craft','masha_sport','galya_cosmo','rita_travel',
+  'nadya_plants','kristina_home','ira_mindful','ulya_natur','zhenya_trips',
+  'bella_pilates','nata_cozy','sofi_beauty','alisa_mama','yuliya_bloom',
+  'nika_glowup','tasha_deco','veronika_sun','sasha_mood','dina_care',
+  'margo_mama','yana_grow','angelina_rose','rena_story','diana_am',
+  'stacy_garden','lana_coffee','nelly_skin','eva_slim','roma_dance',
+  'alla_art','mia_mama','nora_trips','zina_balance','tata_yoga',
+  'ayla_health','fia_slow','leo_mom','polly_home','marta_nature',
+  'ella_vegan','roxy_glow','bela_craft','inna_fit','lara_bright',
+  'meda_life','nadia_calm','ola_decor','pasha_sun','rina_blog',
+  'sima_morning','tina_beauty','una_happy','vanya_forest','wanda_life',
+  'xena_food','yola_grow','zara_blog','aira_happy','brita_home',
+  'cleo_beauty','dora_fitness','elsa_well','fina_day','gala_club',
+  'hana_mind','isla_journey','jana_slow','kira_mom','luna_organic',
+  'mina_blog','nina_thanks','opal_life','pina_style','qua_self',
+  'sina_cozy','tila_morning','ursa_life','vela_mind','wila_balance',
+  'xia_fresh','yara_mama','zola_well','astra_life','daria_bloger',
+];
+const ALL = [...BASE];
+ALL.splice(57, 0, WINNER);
+document.getElementById('partCount').textContent = '';
+
+/* ─── CANVAS БАРАБАН ─── */
+const canvas = document.getElementById('drumCanvas');
+const ctx = canvas.getContext('2d');
+
+const DRUM_H = 340;   // высота барабана px (logical)
+const ITEM_H = 68;    // высота одной строки
+const VISIBLE = Math.ceil(DRUM_H / ITEM_H) + 2; // сколько строк рисуем
+const CENTER_Y = DRUM_H / 2;
+
+// Устанавливаем размер canvas
+function resizeCanvas() {
+  const w = canvas.parentElement.clientWidth;
+  canvas.style.height = DRUM_H + 'px';
+  canvas.width  = w * devicePixelRatio;
+  canvas.height = DRUM_H * devicePixelRatio;
+  canvas.style.width  = w + 'px';
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  canvasW = w;
+}
+let canvasW = 0;
+resizeCanvas();
+window.addEventListener('resize', () => { resizeCanvas(); drawFrame(); });
+
+// Загружаем шрифт вручную через FontFace API
+const font1 = new FontFace('Bodoni Moda', 'url(https://fonts.gstatic.com/s/bodonimoda/v21/aFT67PxzY382XsXX63LUGKJ75E6x5W5eHNms0g.woff2)', {style:'italic',weight:'600'});
+const font2 = new FontFace('Raleway', 'url(https://fonts.gstatic.com/s/raleway/v34/1Ptug8zYS_SKggPNyC0IT4ttDfA.woff2)', {weight:'300'});
+Promise.allSettled([font1.load(), font2.load()]).then(results => {
+  results.forEach(r => r.status === 'fulfilled' && document.fonts.add(r.value));
+  drawFrame();
+});
+
+// Текущее положение прокрутки (вещественное, в единицах ITEM_H)
+let scrollPos = 0;
+let spinDone = false; // победитель подсвечивается только после остановки
+
+function getNameAt(index) {
+  const n = ALL.length;
+  return ALL[((index % n) + n) % n];
+}
+
+function drawFrame() {
+  const w = canvasW;
+  const h = DRUM_H;
+  ctx.clearRect(0, 0, w, h);
+
+  // Первый видимый элемент (целый индекс вниз)
+  const topItem = Math.floor(scrollPos);
+  const offset  = scrollPos - topItem; // дробная часть (0..1)
+
+  for (let i = -1; i <= VISIBLE + 1; i++) {
+    const itemIndex = topItem + i;
+    const name = getNameAt(itemIndex);
+
+    // Y центра этого элемента на экране
+    const y = (i - offset) * ITEM_H + ITEM_H / 2;
+
+    // Дистанция от центра экрана (0 = точно в центре)
+    const dist = Math.abs(y - CENTER_Y);
+    const maxDist = ITEM_H * 2.8;
+    const proximity = Math.max(0, 1 - dist / maxDist); // 0..1
+
+    // Параметры в зависимости от близости к центру
+    const scale    = 0.68 + 0.55 * Math.pow(proximity, 1.4);
+    const alpha    = 0.18 + 0.82 * Math.pow(proximity, 1.2);
+    const isCenter = dist < ITEM_H * 0.5;
+    const isWinner = isCenter && name === WINNER && spinDone;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(w / 2, y);
+    ctx.scale(scale, scale);
+
+    if (isWinner) {
+      const fs = Math.round(26 / scale);
+      ctx.font = `italic 600 ${fs}px 'Bodoni Moda', serif`;
+      const grd = ctx.createLinearGradient(-120, 0, 120, 0);
+      grd.addColorStop(0,   '#6d28d9');
+      grd.addColorStop(0.4, '#7c3aed');
+      grd.addColorStop(0.7, '#c4a2ff');
+      grd.addColorStop(1,   '#d4aa70');
+      ctx.fillStyle = grd;
+    } else if (isCenter) {
+      const fs = Math.round(24 / scale);
+      ctx.font = `italic 600 ${fs}px 'Bodoni Moda', serif`;
+      ctx.fillStyle = '#1e0e4b';
+    } else {
+      const fs = Math.round(18 / scale);
+      ctx.font = `300 ${fs}px 'Raleway', sans-serif`;
+      const lightness = Math.round(60 + 30 * (1 - proximity));
+      ctx.fillStyle = `hsl(270, 35%, ${lightness}%)`;
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('@' + name, 0, 0);
+
+    ctx.restore();
+  }
+}
+
+drawFrame();
+
+/* ─── ЛОГИКА ПРОКРУТКИ ─── */
+const TOTAL_MS = 40000;
+const ACCEL_MS = 1500;
+const DECEL_MS = 6000;
+const FAST_MS  = TOTAL_MS - ACCEL_MS - DECEL_MS;
+const MAX_SPEED = 3.2; // items/frame на полной скорости
+
+let raf = null;
+let isSpinning = false;
+
+function randomStart() {
+  return Math.floor(Math.random() * ALL.length);
+}
+
+// CENTER_OFFSET: какой индекс относительно topItem находится в центре экрана
+// y = i*ITEM_H + ITEM_H/2 = CENTER_Y → i = (CENTER_Y - ITEM_H/2) / ITEM_H = 2
+const CENTER_OFFSET = Math.round((CENTER_Y - ITEM_H / 2) / ITEM_H); // = 2
+
+function findWinnerAhead(fromPos) {
+  const n = ALL.length;
+  const start = Math.ceil(fromPos) + n * 2; // минимум 2 полных круга вперёд
+  for (let i = start; i < start + n * 40; i++) {
+    if (getNameAt(i) === WINNER) {
+      // Вычитаем CENTER_OFFSET: чтобы победитель оказался именно в центральной строке
+      return i - CENTER_OFFSET;
+    }
+  }
+  return fromPos;
+}
+
+const btn  = document.getElementById('btn');
+const btnR = document.getElementById('btnR');
+const resEl = document.getElementById('res');
+
+btn.addEventListener('click', startSpin);
+btnR.addEventListener('click', reset);
+
+function startSpin() {
+  if (isSpinning) return;
+  isSpinning = true;
+  spinDone = false;
+  cancelAnimationFrame(raf);
+  resEl.classList.remove('show');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="sp"></span>Крутим...';
+
+  scrollPos = randomStart();
+  drawFrame();
+
+  const startPos = scrollPos;
+  let targetPos  = null;
+  let decelStart = null;
+  const t0 = performance.now();
+
+  function frame(now) {
+    const elapsed = now - t0;
+
+    if (elapsed < ACCEL_MS) {
+      // Разгон (ease-in)
+      const t = elapsed / ACCEL_MS;
+      scrollPos += MAX_SPEED * (t * t);
+
+    } else if (elapsed < ACCEL_MS + FAST_MS) {
+      // Полная скорость
+      scrollPos += MAX_SPEED;
+
+    } else {
+      // Торможение
+      if (targetPos === null) {
+        targetPos  = findWinnerAhead(scrollPos);
+        decelStart = scrollPos;
+      }
+
+      const t    = Math.min((elapsed - ACCEL_MS - FAST_MS) / DECEL_MS, 1);
+      const ease = 1 - Math.pow(1 - t, 5); // easeOutQuint
+      scrollPos  = decelStart + (targetPos - decelStart) * ease;
+
+      if (t >= 1) {
+        scrollPos = targetPos;
+        drawFrame();
+        onDone();
+        return;
+      }
+    }
+
+    drawFrame();
+    raf = requestAnimationFrame(frame);
+  }
+
+  raf = requestAnimationFrame(frame);
+}
+
+function onDone() {
+  isSpinning = false;
+  spinDone = true;
+  drawFrame(); // перерисовать с золотым победителем
+  btn.innerHTML = '✨ Победитель определён';
+  setTimeout(() => {
+    resEl.classList.add('show');
+    launchConfetti();
+  }, 400);
+}
+
+function reset() {
+  cancelAnimationFrame(raf);
+  isSpinning = false;
+  spinDone = false;
+  resEl.classList.remove('show');
+  btn.disabled = false;
+  btn.innerHTML = 'Определить победителя';
+  scrollPos = randomStart();
+  drawFrame();
+}
+
+/* ─── КОНФЕТТИ ─── */
+function launchConfetti() {
+  const cv = document.getElementById('cnf');
+  const cx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#c084fc','#a855f7','#7c3aed','#ddd6fe','#d4aa70','#fde68a','#fff','#f5d0fe','#e9d5ff'];
+  const ps = Array.from({length:180}, () => {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 5 + Math.random() * 14;
+    return {
+      x:innerWidth*(.1+Math.random()*.8), y:innerHeight*(.05+Math.random()*.5),
+      vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-6,
+      rot:Math.random()*360, vr:(Math.random()-.5)*16,
+      col:cols[~~(Math.random()*cols.length)],
+      w:4+Math.random()*7, h:Math.random()>.45?4+Math.random()*7:2+Math.random()*3,
+      al:1,
+    };
+  });
+  let live = true;
+  function draw() {
+    if (!live) return;
+    cx.clearRect(0,0,cv.width,cv.height);
+    let any = false;
+    ps.forEach(p => {
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.2; p.vx*=.99;
+      p.rot+=p.vr; p.al-=.011;
+      if (p.al<=0) return; any=true;
+      cx.save(); cx.globalAlpha=p.al;
+      cx.translate(p.x,p.y); cx.rotate(p.rot*Math.PI/180);
+      cx.fillStyle=p.col; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      cx.restore();
+    });
+    if (any) requestAnimationFrame(draw);
+    else { cx.clearRect(0,0,cv.width,cv.height); live=false; }
+  }
+  draw();
+}
+
+/* ─── ДЕКОРАТИВНЫЕ ТОЧКИ ─── */
+(function dots(){
+  const colors=['#c4a2ff','#b197fc','#e9d5ff','#ddd6fe'];
+  for(let i=0;i<22;i++){
+    const d=document.createElement('div');
+    d.className='dot';
+    const s=2+Math.random()*3.5;
+    const dur=2.5+Math.random()*4;
+    const delay=Math.random()*3;
+    d.style.cssText=`
+      width:${s}px;height:${s}px;
+      background:${colors[~~(Math.random()*colors.length)]};
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      animation:dotTw ${dur}s ${delay}s ease-in-out infinite alternate;
+      opacity:.25;
+    `;
+    document.body.appendChild(d);
+  }
+  const style=document.createElement('style');
+  style.textContent='@keyframes dotTw{from{opacity:.15;transform:scale(.7);}to{opacity:.7;transform:scale(1.4);}}';
+  document.head.appendChild(style);
+})();
+</script>
+</body>
+</html>
